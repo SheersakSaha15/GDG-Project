@@ -1,4 +1,11 @@
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  updateDoc,
+} from "firebase/firestore";
 import { db } from "../firebase";
 
 /**
@@ -38,4 +45,27 @@ export function getHomePathForRole(role) {
   if (role === "reviewer") return "/review";
   if (role === "applicant") return "/apply";
   return "/unauthorized";
+}
+
+/**
+ * Fetches all user documents from the `users` collection.
+ *
+ * @returns {Promise<Array<{ id: string, name?: string, email?: string, role?: string }>>}
+ */
+export async function getAllUsers() {
+  const snapshot = await getDocs(collection(db, "users"));
+  return snapshot.docs.map((userDoc) => ({
+    id: userDoc.id,
+    ...userDoc.data(),
+  }));
+}
+
+/**
+ * Updates only the `role` field on `users/{uid}`.
+ *
+ * @param {string} uid
+ * @param {"applicant" | "reviewer" | "admin"} role
+ */
+export async function updateUserRole(uid, role) {
+  await updateDoc(doc(db, "users", uid), { role });
 }

@@ -15,6 +15,7 @@
   --color-primary-text: #ffffff;
 
   --color-success: #1e8e3e;
+  --color-success-soft: #e6f4ea;
   --color-warning: #f9ab00;
   --color-danger: #d93025;
   --color-danger-soft: #fce8e6;
@@ -193,5 +194,13 @@ h2 {
   font-size: var(--text-sm);
   color: var(--color-danger);
   background-color: var(--color-danger-soft);
+  border-radius: var(--radius-sm);
+}
+
+.alert-success {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-success);
+  background-color: var(--color-success-soft);
   border-radius: var(--radius-sm);
 }
