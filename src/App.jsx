@@ -1,3 +1,4 @@
+import ChapterBadge from "./components/ChapterBadge";
 import { useAuth } from "./context/authContext";
 import LoginPage from "./pages/LoginPage";
 import "./App.css";
@@ -9,6 +10,7 @@ function App() {
     return (
       <main className="container auth-screen">
         <section className="card auth-card">
+          <ChapterBadge />
           <p className="auth-subtitle">Loading session...</p>
         </section>
       </main>
@@ -22,15 +24,7 @@ function App() {
   return (
     <main className="container auth-screen">
       <section className="card auth-card">
-        <div className="auth-eyebrow">
-          <span className="gdg-dots" aria-hidden="true">
-            <span className="gdg-dot gdg-dot-blue" />
-            <span className="gdg-dot gdg-dot-red" />
-            <span className="gdg-dot gdg-dot-yellow" />
-            <span className="gdg-dot gdg-dot-green" />
-          </span>
-          <span>GDGC Chapter Portal</span>
-        </div>
+        <ChapterBadge />
 
         <h1>Signed in</h1>
 

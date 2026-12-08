@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ChapterBadge from "../components/ChapterBadge";
 import { useAuth } from "../context/authContext";
 
 /**
@@ -20,17 +21,9 @@ export default function LoginPage() {
   return (
     <main className="container auth-screen">
       <section className="card auth-card">
-        <div className="auth-eyebrow">
-          <span className="gdg-dots" aria-hidden="true">
-            <span className="gdg-dot gdg-dot-blue" />
-            <span className="gdg-dot gdg-dot-red" />
-            <span className="gdg-dot gdg-dot-yellow" />
-            <span className="gdg-dot gdg-dot-green" />
-          </span>
-          <span>GDGC Chapter Portal</span>
-        </div>
+        <ChapterBadge />
 
-        <h1>GDGC Recruitment &amp; Certificates</h1>
+        <h1>Recruitment &amp; Certificates</h1>
         <p className="auth-subtitle">
           Sign in with your Google account to continue.
         </p>
