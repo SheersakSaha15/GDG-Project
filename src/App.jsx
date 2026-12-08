@@ -1,3 +1,4 @@
+import ChapterBadge from "./components/ChapterBadge";
 import { useAuth } from "./context/authContext";
 import LoginPage from "./pages/LoginPage";
 import "./App.css";
@@ -7,8 +8,11 @@ function App() {
 
   if (loading) {
     return (
-      <main className="auth-container">
-        <p>Loading session...</p>
+      <main className="container auth-screen">
+        <section className="card auth-card">
+          <ChapterBadge />
+          <p className="auth-subtitle">Loading session...</p>
+        </section>
       </main>
     );
   }
@@ -18,33 +22,49 @@ function App() {
   }
 
   return (
-    <main className="auth-container">
-      <h1>Signed in</h1>
-      {profile ? (
-        <div className="profile-card">
-          <p>
-            <strong>Name:</strong> {profile.name || "—"}
+    <main className="container auth-screen">
+      <section className="card auth-card">
+        <ChapterBadge />
+
+        <h1>Signed in</h1>
+
+        {profile ? (
+          <div className="profile-list">
+            <div className="profile-row">
+              <span className="profile-label">Name</span>
+              <span className="profile-value">{profile.name || "—"}</span>
+            </div>
+            <div className="profile-row">
+              <span className="profile-label">Email</span>
+              <span className="profile-value">{profile.email || "—"}</span>
+            </div>
+            <div className="profile-row">
+              <span className="profile-label">Role</span>
+              <span className="role-pill">{profile.role}</span>
+            </div>
+          </div>
+        ) : (
+          <p className="auth-subtitle">
+            Signed in, but profile could not be loaded.
           </p>
-          <p>
-            <strong>Email:</strong> {profile.email || "—"}
+        )}
+
+        {error && (
+          <p role="alert" className="alert-error">
+            {error}
           </p>
-          <p>
-            <strong>Role:</strong> {profile.role}
-          </p>
+        )}
+
+        <div className="auth-actions">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={signOutUser}
+          >
+            Sign out
+          </button>
         </div>
-      ) : (
-        <p>Signed in, but profile could not be loaded.</p>
-      )}
-
-      {error && (
-        <p role="alert" className="auth-error">
-          {error}
-        </p>
-      )}
-
-      <button type="button" className="auth-button" onClick={signOutUser}>
-        Sign out
-      </button>
+      </section>
     </main>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ChapterBadge from "../components/ChapterBadge";
 import { useAuth } from "../context/authContext";
 
 /**
@@ -18,24 +19,32 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="auth-container">
-      <h1>GDGC Recruitment &amp; Certificates</h1>
-      <p>Sign in with your Google account to continue.</p>
+    <main className="container auth-screen">
+      <section className="card auth-card">
+        <ChapterBadge />
 
-      <button
-        type="button"
-        className="auth-button"
-        onClick={handleGoogleSignIn}
-        disabled={submitting}
-      >
-        {submitting ? "Signing in..." : "Sign in with Google"}
-      </button>
-
-      {error && (
-        <p role="alert" className="auth-error">
-          {error}
+        <h1>Recruitment &amp; Certificates</h1>
+        <p className="auth-subtitle">
+          Sign in with your Google account to continue.
         </p>
-      )}
+
+        <div className="auth-actions">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleGoogleSignIn}
+            disabled={submitting}
+          >
+            {submitting ? "Signing in..." : "Sign in with Google"}
+          </button>
+        </div>
+
+        {error && (
+          <p role="alert" className="alert-error">
+            {error}
+          </p>
+        )}
+      </section>
     </main>
   );
 }
