@@ -26,3 +26,16 @@ export async function ensureUserProfile(firebaseUser) {
   await setDoc(userRef, newUser);
   return newUser;
 }
+
+/**
+ * Returns the default landing route for a user's role.
+ *
+ * @param {string | null | undefined} role
+ * @returns {string}
+ */
+export function getHomePathForRole(role) {
+  if (role === "admin") return "/admin";
+  if (role === "reviewer") return "/review";
+  if (role === "applicant") return "/apply";
+  return "/unauthorized";
+}
