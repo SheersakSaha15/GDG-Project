@@ -6,7 +6,8 @@ import { useAuth } from "./context/authContext";
 import AdminPage from "./pages/AdminPage";
 import ApplyPage from "./pages/ApplyPage";
 import LoginPage from "./pages/LoginPage";
-import ReviewPage from "./pages/ReviewPage";
+import ReviewDetailPage from "./pages/ReviewDetailPage";
+import ReviewListPage from "./pages/ReviewListPage";
 import UnauthorizedPage from "./pages/UnauthorizedPage";
 import { getHomePathForRole } from "./services/users";
 import "./App.css";
@@ -68,7 +69,16 @@ function App() {
           path="/review"
           element={
             <ProtectedRoute allowedRoles={["reviewer", "admin"]}>
-              <ReviewPage />
+              <ReviewListPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/review/:id"
+          element={
+            <ProtectedRoute allowedRoles={["reviewer", "admin"]}>
+              <ReviewDetailPage />
             </ProtectedRoute>
           }
         />
