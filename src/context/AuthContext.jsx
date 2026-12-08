@@ -85,9 +85,19 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  const role = profile?.role ?? null;
+
   const value = useMemo(
-    () => ({ user, profile, loading, error, signInWithGoogle, signOutUser }),
-    [user, profile, loading, error, signInWithGoogle, signOutUser]
+    () => ({
+      user,
+      profile,
+      role,
+      loading,
+      error,
+      signInWithGoogle,
+      signOutUser,
+    }),
+    [user, profile, role, loading, error, signInWithGoogle, signOutUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

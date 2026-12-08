@@ -1,71 +1,91 @@
-import ChapterBadge from "./components/ChapterBadge";
+import { Navigate, Route, Routes } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Spinner from "./components/Spinner";
 import { useAuth } from "./context/authContext";
+import AdminPage from "./pages/AdminPage";
+import ApplyPage from "./pages/ApplyPage";
 import LoginPage from "./pages/LoginPage";
+import ReviewPage from "./pages/ReviewPage";
+import UnauthorizedPage from "./pages/UnauthorizedPage";
+import { getHomePathForRole } from "./services/users";
 import "./App.css";
 
-function App() {
-  const { user, profile, loading, error, signOutUser } = useAuth();
+function LoginRoute() {
+  const { user, role, loading } = useAuth();
 
   if (loading) {
     return (
       <main className="container auth-screen">
-        <section className="card auth-card">
-          <ChapterBadge />
-          <p className="auth-subtitle">Loading session...</p>
-        </section>
+        <Spinner label="Loading session..." />
+      </main>
+    );
+  }
+
+  if (user) {
+    return <Navigate to={getHomePathForRole(role)} replace />;
+  }
+
+  return <LoginPage />;
+}
+
+function HomeRedirect() {
+  const { user, role, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <main className="container auth-screen">
+        <Spinner label="Loading session..." />
       </main>
     );
   }
 
   if (!user) {
-    return <LoginPage />;
+    return <Navigate to="/login" replace />;
   }
 
+  return <Navigate to={getHomePathForRole(role)} replace />;
+}
+
+function App() {
   return (
-    <main className="container auth-screen">
-      <section className="card auth-card">
-        <ChapterBadge />
+    <>
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<HomeRedirect />} />
+        <Route path="/login" element={<LoginRoute />} />
 
-        <h1>Signed in</h1>
+        <Route
+          path="/apply"
+          element={
+            <ProtectedRoute allowedRoles={["applicant"]}>
+              <ApplyPage />
+            </ProtectedRoute>
+          }
+        />
 
-        {profile ? (
-          <div className="profile-list">
-            <div className="profile-row">
-              <span className="profile-label">Name</span>
-              <span className="profile-value">{profile.name || "—"}</span>
-            </div>
-            <div className="profile-row">
-              <span className="profile-label">Email</span>
-              <span className="profile-value">{profile.email || "—"}</span>
-            </div>
-            <div className="profile-row">
-              <span className="profile-label">Role</span>
-              <span className="role-pill">{profile.role}</span>
-            </div>
-          </div>
-        ) : (
-          <p className="auth-subtitle">
-            Signed in, but profile could not be loaded.
-          </p>
-        )}
+        <Route
+          path="/review"
+          element={
+            <ProtectedRoute allowedRoles={["reviewer", "admin"]}>
+              <ReviewPage />
+            </ProtectedRoute>
+          }
+        />
 
-        {error && (
-          <p role="alert" className="alert-error">
-            {error}
-          </p>
-        )}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <AdminPage />
+            </ProtectedRoute>
+          }
+        />
 
-        <div className="auth-actions">
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={signOutUser}
-          >
-            Sign out
-          </button>
-        </div>
-      </section>
-    </main>
+        <Route path="/unauthorized" element={<UnauthorizedPage />} />
+        <Route path="*" element={<HomeRedirect />} />
+      </Routes>
+    </>
   );
 }
 
