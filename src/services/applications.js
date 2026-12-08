@@ -1,6 +1,7 @@
 import {
   collection,
   doc,
+  getDoc,
   getDocs,
   query,
   setDoc,
@@ -56,4 +57,31 @@ export async function getMyApplications(uid) {
     id: appDoc.id,
     ...appDoc.data(),
   }));
+}
+
+/**
+ * Fetches all applications for reviewer/admin review.
+ */
+export async function getApplications() {
+  const snapshot = await getDocs(collection(db, "applications"));
+  return snapshot.docs.map((appDoc) => ({
+    id: appDoc.id,
+    ...appDoc.data(),
+  }));
+}
+
+/**
+ * Fetches a single application document by ID, or null if it does not exist.
+ *
+ * @param {string} id
+ */
+export async function getApplication(id) {
+  const snapshot = await getDoc(doc(db, "applications", id));
+  if (!snapshot.exists()) {
+    return null;
+  }
+  return {
+    id: snapshot.id,
+    ...snapshot.data(),
+  };
 }

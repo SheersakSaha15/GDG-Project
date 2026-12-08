@@ -192,3 +192,23 @@ export function getFieldsForApplicationType(applicationType) {
     options: field.optionsByType?.[applicationType] ?? field.options,
   }));
 }
+
+/**
+ * Infers the application type key (`team_member` or `lead_co_lead`) from a stored application.
+ */
+export function inferApplicationType(app) {
+  if (app?.applicationType) return app.applicationType;
+  if (app?.id?.endsWith("_lead_co_lead")) return "lead_co_lead";
+  return "team_member";
+}
+
+/**
+ * Returns the applicant's role position label (`Team Member`, `Team Lead`, or `Team Co-Lead`).
+ */
+export function getApplicantPositionLabel(app) {
+  if (app?.answers?.leadPosition) return app.answers.leadPosition;
+  const type = inferApplicationType(app);
+  if (type === "team_member") return "Team Member";
+  if (type === "lead_co_lead") return "Team Lead / Co-Lead";
+  return "—";
+}

@@ -450,6 +450,75 @@
   text-decoration: underline;
 }
 
+/* Review filters & clickable rows */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1 1 180px;
+}
+
+.filter-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.filter-select {
+  font-size: var(--text-sm);
+}
+
+.filter-clear {
+  align-self: flex-end;
+}
+
+.table-row-clickable {
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.table-row-clickable:hover,
+.table-row-clickable:focus-visible {
+  background-color: var(--color-bg);
+  outline: none;
+}
+
+.row-link {
+  color: var(--color-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.row-link:hover {
+  text-decoration: underline;
+}
+
+/* Application detail page */
+.back-link {
+  align-self: flex-start;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
 @media (max-width: 640px) {
   .navbar-user {
     margin-left: 0;
