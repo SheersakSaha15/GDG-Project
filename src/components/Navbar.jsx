@@ -5,7 +5,8 @@ import ChapterBadge from "./ChapterBadge";
 const NAV_LINKS = [
   { to: "/apply", label: "Apply", roles: ["applicant"] },
   { to: "/review", label: "Review", roles: ["reviewer", "admin"] },
-  { to: "/admin", label: "Admin", roles: ["admin"] },
+  { to: "/admin", label: "Admin", roles: ["admin"], end: true },
+  { to: "/admin/rubrics", label: "Rubrics", roles: ["admin"] },
 ];
 
 /**
@@ -32,6 +33,7 @@ export default function Navbar() {
             <NavLink
               key={item.to}
               to={item.to}
+              end={Boolean(item.end)}
               className={({ isActive }) =>
                 isActive ? "navbar-link navbar-link-active" : "navbar-link"
               }
