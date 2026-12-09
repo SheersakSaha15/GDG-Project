@@ -8,6 +8,7 @@ import ApplyPage from "./pages/ApplyPage";
 import LoginPage from "./pages/LoginPage";
 import ReviewDetailPage from "./pages/ReviewDetailPage";
 import ReviewListPage from "./pages/ReviewListPage";
+import RubricsPage from "./pages/RubricsPage";
 import UnauthorizedPage from "./pages/UnauthorizedPage";
 import { getHomePathForRole } from "./services/users";
 import "./App.css";
@@ -88,6 +89,15 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["admin"]}>
               <AdminPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/rubrics"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <RubricsPage />
             </ProtectedRoute>
           }
         />
