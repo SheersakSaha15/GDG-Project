@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import Spinner from "../components/Spinner";
+import { RUBRIC_KEYS, RUBRIC_LABELS } from "../config/rubrics";
 import { useAuth } from "../context/authContext";
 import { getRubrics, saveRubric } from "../services/rubrics";
 
 const RUBRIC_POSITIONS = [
   {
-    slug: "team-lead",
-    position: "Team Lead",
+    slug: RUBRIC_KEYS.TEAM_LEAD,
+    position: RUBRIC_LABELS[RUBRIC_KEYS.TEAM_LEAD],
     defaults: [
       { name: "Technical Depth & Role Knowledge", maxScore: 10 },
       { name: "Leadership & Delegation", maxScore: 10 },
@@ -15,8 +16,8 @@ const RUBRIC_POSITIONS = [
     ],
   },
   {
-    slug: "co-lead",
-    position: "Co-Lead",
+    slug: RUBRIC_KEYS.CO_LEAD,
+    position: RUBRIC_LABELS[RUBRIC_KEYS.CO_LEAD],
     defaults: [
       { name: "Technical Depth & Role Knowledge", maxScore: 10 },
       { name: "Collaboration & Delegation", maxScore: 10 },
@@ -25,8 +26,8 @@ const RUBRIC_POSITIONS = [
     ],
   },
   {
-    slug: "team-member",
-    position: "Team Member",
+    slug: RUBRIC_KEYS.TEAM_MEMBER,
+    position: RUBRIC_LABELS[RUBRIC_KEYS.TEAM_MEMBER],
     defaults: [
       { name: "Core Skills & Fundamentals", maxScore: 10 },
       { name: "Projects & Practical Experience", maxScore: 10 },

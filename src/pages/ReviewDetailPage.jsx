@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import ScoringPanel from "../components/ScoringPanel";
 import Spinner from "../components/Spinner";
 import {
   getApplicantPositionLabel,
@@ -111,7 +112,8 @@ export default function ReviewDetailPage() {
 
   return (
     <main className="container page-screen">
-      <section className="card page-card">
+      <div className="detail-stack">
+        <section className="card page-card">
         <Link to="/review" className="back-link">
           &larr; Back to applications
         </Link>
@@ -198,6 +200,9 @@ export default function ReviewDetailPage() {
           </div>
         </div>
       </section>
+
+      <ScoringPanel application={application} />
+      </div>
     </main>
   );
 }

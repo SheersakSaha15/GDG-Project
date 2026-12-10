@@ -38,5 +38,36 @@ service cloud.firestore {
       allow update: if isAdmin();   // refine later
     }
 
+    //------------ rubrics ------------
+    function validRubric() {
+    let d = request.resource.data;
+    return d.position in ["Team Lead", "Co-Lead", "Team Member"]
+        && d.version is int
+        && d.criteria is list
+        && d.criteria.size() > 0
+        && d.criteria.size() <= 10;
+    }
+
+    match /rubrics/{rubricId} {
+      allow read: if isStaff();
+      allow create, update: if isAdmin() && validRubric();
+      allow delete: if isAdmin();
+    }
+
+    //----------- scoring -----------
+    match /scores/{scoreId} {
+     allow create: if isStaff()
+                && request.resource.data.reviewerId == request.auth.uid
+                && scoreId == request.resource.data.applicationId + "_" + request.auth.uid
+                && request.resource.data.scores is map
+                && request.resource.data.total is number;
+
+     allow read: if isAdmin()
+            || (isStaff() && (scoreId.matches('.*_' + request.auth.uid) || (resource != null
+            && exists(/databases/$(database)/documents/scores/$(resource.data.applicationId + "_" +  request.auth.uid)))));
+
+     allow update, delete: if false;
+    }
+
   }
 }
