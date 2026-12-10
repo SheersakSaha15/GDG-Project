@@ -1,6 +1,22 @@
 :root {
   color-scheme: light;
 
+  /* Google brand colours */
+  --google-blue: #4285f4;
+  --google-red: #ea4335;
+  --google-yellow: #fbbc04;
+  --google-green: #34a853;
+
+  /* Accessible soft badge surfaces and high-contrast inks (WCAG AA+) */
+  --color-blue-soft: #e8f0fe;
+  --color-blue-ink: #174ea6;
+  --color-green-soft: #e6f4ea;
+  --color-green-ink: #137333;
+  --color-yellow-soft: #fef7e0;
+  --color-yellow-ink: #8d4e00;
+  --color-red-soft: #fce8e6;
+  --color-red-ink: #b31412;
+
   /* Colour tokens (override inside [data-theme="dark"] later) */
   --color-bg: #f8f9fa;
   --color-surface: #ffffff;
@@ -11,24 +27,23 @@
 
   --color-primary: #1a73e8;
   --color-primary-hover: #1557b0;
-  --color-primary-soft: #e8f0fe;
+  --color-primary-soft: var(--color-blue-soft);
   --color-primary-text: #ffffff;
 
-  --color-success: #1e8e3e;
-  --color-success-soft: #e6f4ea;
-  --color-warning: #f9ab00;
-  --color-danger: #d93025;
-  --color-danger-soft: #fce8e6;
+  --color-success: var(--color-green-ink);
+  --color-success-soft: var(--color-green-soft);
+  --color-warning: var(--google-yellow);
+  --color-danger: var(--color-red-ink);
+  --color-danger-soft: var(--color-red-soft);
 
   --shadow-sm:
     0 1px 2px rgba(60, 64, 67, 0.08), 0 1px 3px 1px rgba(60, 64, 67, 0.05);
   --shadow-md:
     0 2px 6px rgba(60, 64, 67, 0.12), 0 1px 2px rgba(60, 64, 67, 0.08);
-  --focus-ring: 0 0 0 3px rgba(26, 115, 232, 0.24);
+  --focus-ring: 0 0 0 3px rgba(66, 133, 244, 0.28);
 
   /* Typography */
-  --font-sans:
-    "Google Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -65,6 +80,20 @@ body {
   line-height: 1.5;
   color: var(--color-text);
   background-color: var(--color-bg);
+  background-image:
+    radial-gradient(circle at 12% 14%, rgba(66, 133, 244, 0.14) 0%, transparent 40%),
+    radial-gradient(circle at 88% 14%, rgba(251, 188, 4, 0.14) 0%, transparent 40%),
+    radial-gradient(circle at 88% 86%, rgba(52, 168, 83, 0.14) 0%, transparent 40%),
+    radial-gradient(circle at 12% 86%, rgba(234, 67, 53, 0.14) 0%, transparent 40%),
+    radial-gradient(rgba(60, 64, 67, 0.12) 1.2px, transparent 1.2px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    22px 22px;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -106,11 +135,12 @@ h2 {
 }
 
 .card {
-  background-color: var(--color-surface);
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: var(--space-6);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
 }
 
 .btn {

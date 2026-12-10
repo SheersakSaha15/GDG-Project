@@ -234,7 +234,9 @@ export default function ReviewListPage() {
                           <td>{position}</td>
                           <td>{year}</td>
                           <td>
-                            <span className="status-badge">{status}</span>
+                            <span className="status-badge" data-status={status}>
+                              {status}
+                            </span>
                           </td>
                         </tr>
                       );

@@ -126,7 +126,10 @@ export default function ReviewDetailPage() {
               {getApplicantPositionLabel(application)}
             </p>
           </div>
-          <span className="status-badge">
+          <span
+            className="status-badge"
+            data-status={application.status || "submitted"}
+          >
             {application.status || "submitted"}
           </span>
         </div>

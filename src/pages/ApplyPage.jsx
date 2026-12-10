@@ -276,7 +276,10 @@ export default function ApplyPage() {
                   Applied for <strong>{existingApplication.position}</strong>
                 </p>
               </div>
-              <span className="status-badge">
+              <span
+                className="status-badge"
+                data-status={existingApplication.status || "submitted"}
+              >
                 {existingApplication.status || "submitted"}
               </span>
             </div>

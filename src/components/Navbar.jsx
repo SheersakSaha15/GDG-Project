@@ -47,7 +47,11 @@ export default function Navbar() {
           {profile?.name && (
             <span className="navbar-name">{profile.name}</span>
           )}
-          {role && <span className="role-pill">{role}</span>}
+          {role && (
+            <span className="role-pill" data-role={role}>
+              {role}
+            </span>
+          )}
           <button
             type="button"
             className="btn btn-secondary"
