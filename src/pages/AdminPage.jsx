@@ -126,7 +126,12 @@ export default function AdminPage() {
                       </td>
                       <td>{item.email || "—"}</td>
                       <td>
-                        <span className="role-pill">{item.role}</span>
+                        <span
+                          className="role-pill"
+                          data-role={item.role || "applicant"}
+                        >
+                          {item.role}
+                        </span>
                       </td>
                       <td>
                         <select

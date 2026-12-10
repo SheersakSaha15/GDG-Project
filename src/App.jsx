@@ -1,4 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import BackgroundOrbs from "./components/BackgroundOrbs";
+import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Spinner from "./components/Spinner";
@@ -52,6 +54,7 @@ function HomeRedirect() {
 function App() {
   return (
     <>
+      <BackgroundOrbs />
       <Navbar />
       <Routes>
         <Route path="/" element={<HomeRedirect />} />
@@ -105,6 +108,7 @@ function App() {
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
         <Route path="*" element={<HomeRedirect />} />
       </Routes>
+      <Footer />
     </>
   );
 }

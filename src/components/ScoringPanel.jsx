@@ -39,12 +39,59 @@ function renderScoreBreakdown(scoreDoc, rubric) {
   }));
 }
 
+function computeAverageTotal(scores) {
+  if (!scores.length) return 0;
+  const totalSum = scores.reduce(
+    (sum, item) => sum + Number(item.total || 0),
+    0
+  );
+  return totalSum / scores.length;
+}
+
+function ReviewerScoresList({ scores, rubric, fallbackMaxTotal }) {
+  return (
+    <div className="peer-scores-list">
+      {scores.map((scoreDoc) => {
+        const breakdown = renderScoreBreakdown(scoreDoc, rubric);
+        const itemMax = Number(scoreDoc.maxTotal || fallbackMaxTotal);
+        return (
+          <article key={scoreDoc.id} className="peer-score-card">
+            <div className="peer-score-header">
+              <strong>
+                {scoreDoc.reviewerName ||
+                  scoreDoc.reviewerEmail ||
+                  scoreDoc.reviewerId}
+              </strong>
+              <span className="status-badge">
+                {scoreDoc.total}
+                {itemMax > 0 ? ` / ${itemMax}` : ""}
+              </span>
+            </div>
+
+            <div className="peer-criteria-chips">
+              {breakdown.map((entry) => (
+                <span key={entry.id} className="peer-criterion-chip">
+                  {entry.label}: {entry.value}
+                  {entry.maxScore !== null ? `/${entry.maxScore}` : ""}
+                </span>
+              ))}
+            </div>
+
+            <p className="summary-value">{scoreDoc.comment || "No comment"}</p>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
 /**
- * Blind scoring panel for an application.
- * Reviewers cannot fetch or view peer scores until their own score is submitted.
+ * Role-aware scoring panel for an application.
+ * - Reviewers score blind until they submit, then see peer scores (blocked on own application).
+ * - Admins see a read-only summary of all reviewers' scores with no form.
  */
 export default function ScoringPanel({ application }) {
-  const { user, profile } = useAuth();
+  const { user, profile, role } = useAuth();
   const [rubric, setRubric] = useState(null);
   const [myScore, setMyScore] = useState(null);
   const [allScores, setAllScores] = useState([]);
@@ -58,6 +105,12 @@ export default function ScoringPanel({ application }) {
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  const isAdmin = role === "admin";
+  const isReviewer = role === "reviewer";
+  const isOwnApplication = Boolean(
+    user?.uid && application?.applicantId && user.uid === application.applicantId
+  );
+
   const rubricKey = getRubricKey(application);
   const rubricLabel = Object.values(RUBRIC_KEYS).includes(rubricKey)
     ? RUBRIC_LABELS[rubricKey]
@@ -65,6 +118,8 @@ export default function ScoringPanel({ application }) {
 
   useEffect(() => {
     if (!application?.id || !user?.uid) return;
+    if (!isAdmin && (!isReviewer || isOwnApplication)) return;
+
     let active = true;
 
     async function loadInitial() {
@@ -74,6 +129,17 @@ export default function ScoringPanel({ application }) {
       setAllScores([]);
 
       try {
+        if (isAdmin) {
+          const [loadedRubric, fetchedScores] = await Promise.all([
+            getRubric(rubricKey),
+            getScoresForApplication(application.id),
+          ]);
+          if (!active) return;
+          setRubric(loadedRubric);
+          setAllScores(fetchedScores);
+          return;
+        }
+
         const [loadedRubric, existingScore] = await Promise.all([
           getRubric(rubricKey),
           getMyScore(application.id, user.uid),
@@ -127,10 +193,25 @@ export default function ScoringPanel({ application }) {
     return () => {
       active = false;
     };
-  }, [application?.id, rubricKey, user?.uid]);
+  }, [application?.id, isAdmin, isOwnApplication, isReviewer, rubricKey, user?.uid]);
+
+  if (!isAdmin && !isReviewer) {
+    return null;
+  }
+
+  if (isReviewer && isOwnApplication) {
+    return (
+      <section className="card page-card">
+        <h2>Scoring</h2>
+        <p className="auth-subtitle">
+          You cannot score your own application.
+        </p>
+      </section>
+    );
+  }
 
   const criteria = rubric?.criteria || [];
-  const maxTotal = computeMaxTotal(rubric, myScore);
+  const maxTotal = computeMaxTotal(rubric, myScore || allScores[0]);
 
   const liveTotal = criteria.reduce((sum, criterion) => {
     const raw = scoresInput[criterion.id];
@@ -184,6 +265,8 @@ export default function ScoringPanel({ application }) {
   }
 
   async function handleConfirmSubmit() {
+    if (!isReviewer || isOwnApplication) return;
+
     const validationError = validateInputs();
     if (validationError) {
       setFormError(validationError);
@@ -245,10 +328,46 @@ export default function ScoringPanel({ application }) {
   if (error) {
     return (
       <section className="card page-card">
-        <h2>Scoring</h2>
+        <h2>{isAdmin ? "All Scores" : "Scoring"}</h2>
         <p role="alert" className="alert-error">
           {error}
         </p>
+      </section>
+    );
+  }
+
+  if (isAdmin) {
+    const adminAverage = computeAverageTotal(allScores);
+
+    return (
+      <section className="card page-card">
+        <div className="scoring-header">
+          <div className="page-header">
+            <h2>All Scores ({allScores.length})</h2>
+            <p className="auth-subtitle">
+              {rubric ? `${rubric.position} rubric` : `${rubricLabel} rubric`}{" "}
+              &middot; Read-only admin view
+            </p>
+          </div>
+          {allScores.length > 0 && (
+            <span className="role-pill">
+              Avg total: {adminAverage.toFixed(1)}
+              {maxTotal > 0 ? ` / ${maxTotal}` : ""}
+            </span>
+          )}
+        </div>
+
+        {allScores.length === 0 ? (
+          <p className="auth-subtitle">
+            No reviewers have scored this application yet.
+          </p>
+        ) : (
+          <ReviewerScoresList
+            scores={allScores}
+            rubric={rubric}
+            fallbackMaxTotal={maxTotal}
+          />
+        )}
       </section>
     );
   }
@@ -340,7 +459,11 @@ export default function ScoringPanel({ application }) {
           )}
 
           {confirming ? (
-            <div className="confirm-box" role="region" aria-label="Confirm score submission">
+            <div
+              className="confirm-box"
+              role="region"
+              aria-label="Confirm score submission"
+            >
               <p className="confirm-text">
                 <strong>Confirm submission:</strong> Your score ({liveTotal} /{" "}
                 {maxTotal}) is final and cannot be edited once submitted.
@@ -386,12 +509,7 @@ export default function ScoringPanel({ application }) {
     (item) => item.id !== myScore.id && item.reviewerId !== user.uid
   );
 
-  const averageTotal =
-    combinedScores.length > 0
-      ? combinedScores.reduce((sum, item) => sum + Number(item.total || 0), 0) /
-        combinedScores.length
-      : Number(myScore.total || 0);
-
+  const averageTotal = computeAverageTotal(combinedScores);
   const myBreakdown = renderScoreBreakdown(myScore, rubric);
 
   return (
@@ -448,40 +566,11 @@ export default function ScoringPanel({ application }) {
             No other reviewers have submitted a score yet.
           </p>
         ) : (
-          <div className="peer-scores-list">
-            {otherScores.map((peerScore) => {
-              const peerBreakdown = renderScoreBreakdown(peerScore, rubric);
-              const peerMax = Number(peerScore.maxTotal || maxTotal);
-              return (
-                <article key={peerScore.id} className="peer-score-card">
-                  <div className="peer-score-header">
-                    <strong>
-                      {peerScore.reviewerName ||
-                        peerScore.reviewerEmail ||
-                        peerScore.reviewerId}
-                    </strong>
-                    <span className="status-badge">
-                      {peerScore.total}
-                      {peerMax > 0 ? ` / ${peerMax}` : ""}
-                    </span>
-                  </div>
-
-                  <div className="peer-criteria-chips">
-                    {peerBreakdown.map((entry) => (
-                      <span key={entry.id} className="peer-criterion-chip">
-                        {entry.label}: {entry.value}
-                        {entry.maxScore !== null ? `/${entry.maxScore}` : ""}
-                      </span>
-                    ))}
-                  </div>
-
-                  <p className="summary-value">
-                    {peerScore.comment || "No comment"}
-                  </p>
-                </article>
-              );
-            })}
-          </div>
+          <ReviewerScoresList
+            scores={otherScores}
+            rubric={rubric}
+            fallbackMaxTotal={maxTotal}
+          />
         )}
       </div>
     </section>
