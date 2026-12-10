@@ -35,7 +35,9 @@ service cloud.firestore {
                     && request.resource.data.status == "submitted";
       allow read: if signedIn()
                   && (resource.data.applicantId == request.auth.uid || isStaff());
-      allow update: if isAdmin();   // refine later
+      allow update: if isAdmin()
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
+              && request.resource.data.status in ["submitted", "shortlisted", "interview", "selected", "rejected"];
     }
 
     //------------ rubrics ------------
@@ -56,11 +58,13 @@ service cloud.firestore {
 
     //----------- scoring -----------
     match /scores/{scoreId} {
-     allow create: if isStaff()
-                && request.resource.data.reviewerId == request.auth.uid
-                && scoreId == request.resource.data.applicationId + "_" + request.auth.uid
-                && request.resource.data.scores is map
-                && request.resource.data.total is number;
+     allow create: if signedIn()
+              && role() == "reviewer"
+              && request.resource.data.reviewerId == request.auth.uid
+              && scoreId == request.resource.data.applicationId + "_" + request.auth.uid
+              && get(/databases/$(database)/documents/applications/$(request.resource.data.applicationId)).data.applicantId != request.auth.uid
+              && request.resource.data.scores is map
+              && request.resource.data.total is number;
 
      allow read: if isAdmin()
             || (isStaff() && (scoreId.matches('.*_' + request.auth.uid) || (resource != null

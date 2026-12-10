@@ -5,6 +5,7 @@ import {
   getDocs,
   query,
   setDoc,
+  updateDoc,
   where,
 } from "firebase/firestore";
 import { db } from "../firebase";
@@ -84,4 +85,14 @@ export async function getApplication(id) {
     id: snapshot.id,
     ...snapshot.data(),
   };
+}
+
+/**
+ * Updates only the `status` field on `applications/{id}`.
+ *
+ * @param {string} id
+ * @param {string} status
+ */
+export async function updateApplicationStatus(id, status) {
+  await updateDoc(doc(db, "applications", id), { status });
 }
