@@ -876,6 +876,139 @@
   border-radius: var(--radius-sm);
 }
 
+/* Certificate generator */
+.cert-editor-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.cert-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cert-inline-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.cert-color-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+}
+
+.cert-color-input {
+  width: 38px;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  cursor: pointer;
+}
+
+.cert-preview-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cert-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.cert-preview-box {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--color-bg);
+}
+
+.cert-preview-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+}
+
+.cert-preview-empty {
+  min-height: 260px;
+  padding: var(--space-6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background-color: var(--color-bg);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.cert-names-textarea {
+  min-height: 140px;
+}
+
+.alert-warning {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-yellow-ink);
+  background-color: var(--color-yellow-soft);
+  border-radius: var(--radius-sm);
+}
+
+.cert-warning-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.cert-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cert-progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background-color: var(--color-surface-subtle);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background-color: var(--color-primary);
+  transition: width 0.1s linear;
+}
+
+@media (max-width: 820px) {
+  .cert-editor-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Floating ambient background shapes */
 #root > *:not(.bg-orbs) {
   position: relative;

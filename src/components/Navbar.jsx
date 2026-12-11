@@ -7,6 +7,7 @@ const NAV_LINKS = [
   { to: "/review", label: "Review", roles: ["reviewer"] },
   { to: "/admin/summary", label: "Summary", roles: ["admin"] },
   { to: "/admin/rubrics", label: "Rubrics", roles: ["admin"] },
+  { to: "/admin/certificates", label: "Certificates", roles: ["admin"] },
   { to: "/admin", label: "Console", roles: ["admin"], end: true },
 ];
 

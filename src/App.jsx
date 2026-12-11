@@ -8,6 +8,7 @@ import { useAuth } from "./context/authContext";
 import AdminPage from "./pages/AdminPage";
 import AdminSummaryPage from "./pages/AdminSummaryPage";
 import ApplyPage from "./pages/ApplyPage";
+import CertificateGeneratorPage from "./pages/CertificateGeneratorPage";
 import LoginPage from "./pages/LoginPage";
 import ReviewDetailPage from "./pages/ReviewDetailPage";
 import ReviewListPage from "./pages/ReviewListPage";
@@ -120,6 +121,15 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["admin"]}>
               <ReviewDetailPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/certificates"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <CertificateGeneratorPage />
             </ProtectedRoute>
           }
         />
