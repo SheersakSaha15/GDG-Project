@@ -6,6 +6,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Spinner from "./components/Spinner";
 import { useAuth } from "./context/authContext";
 import AdminPage from "./pages/AdminPage";
+import AdminSummaryPage from "./pages/AdminSummaryPage";
 import ApplyPage from "./pages/ApplyPage";
 import LoginPage from "./pages/LoginPage";
 import ReviewDetailPage from "./pages/ReviewDetailPage";
@@ -101,6 +102,24 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["admin"]}>
               <RubricsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/summary"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <AdminSummaryPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/summary/:id"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <ReviewDetailPage />
             </ProtectedRoute>
           }
         />

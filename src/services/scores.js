@@ -121,3 +121,100 @@ export async function getScoresForApplication(applicationId) {
     ...scoreDoc.data(),
   }));
 }
+
+/**
+ * Fetches every document in the `scores` collection (for admins only).
+ */
+export async function getAllScores() {
+  const snapshot = await getDocs(collection(db, "scores"));
+  return snapshot.docs.map((scoreDoc) => ({
+    id: scoreDoc.id,
+    ...scoreDoc.data(),
+  }));
+}
+
+function getRubricMaxTotal(rubric) {
+  if (!rubric?.criteria?.length) return 0;
+  return rubric.criteria.reduce(
+    (sum, item) => sum + Number(item.maxScore || 0),
+    0
+  );
+}
+
+/**
+ * Groups scores by `applicationId`, averages their totals, and divides by the rubric's max score.
+ *
+ * @param {Array<object>} scores
+ * @param {Array<object> | Record<string, object>} [rubrics=[]]
+ * @param {Array<object> | Record<string, object>} [applications=[]]
+ * @returns {Record<string, { applicationId: string, count: number, averageTotal: number, maxTotal: number, ratio: number | null, percentage: number | null, scores: Array<object> }>}
+ */
+export function aggregateScoresByApplication(
+  scores = [],
+  rubrics = [],
+  applications = []
+) {
+  const rubricsById = Array.isArray(rubrics)
+    ? Object.fromEntries(rubrics.map((r) => [r.id, r]))
+    : rubrics || {};
+
+  const appsById = Array.isArray(applications)
+    ? Object.fromEntries(applications.map((a) => [a.id, a]))
+    : applications || {};
+
+  const grouped = {};
+
+  for (const score of scores) {
+    const appId = score?.applicationId;
+    if (!appId) continue;
+
+    if (!grouped[appId]) {
+      grouped[appId] = {
+        applicationId: appId,
+        count: 0,
+        sumTotal: 0,
+        fallbackMax: 0,
+        rubricId: score.rubricId || null,
+        scores: [],
+      };
+    }
+
+    grouped[appId].count += 1;
+    grouped[appId].sumTotal += Number(score.total || 0);
+    if (!grouped[appId].fallbackMax && Number(score.maxTotal || 0) > 0) {
+      grouped[appId].fallbackMax = Number(score.maxTotal);
+    }
+    if (!grouped[appId].rubricId && score.rubricId) {
+      grouped[appId].rubricId = score.rubricId;
+    }
+    grouped[appId].scores.push(score);
+  }
+
+  const result = {};
+
+  for (const [appId, entry] of Object.entries(grouped)) {
+    const app = appsById[appId];
+    const rubricKey = app ? getRubricKey(app) : entry.rubricId;
+    const rubric =
+      (rubricKey && rubricsById[rubricKey]) ||
+      (entry.rubricId && rubricsById[entry.rubricId]) ||
+      null;
+
+    const rubricMax = getRubricMaxTotal(rubric) || entry.fallbackMax;
+    const averageTotal = entry.sumTotal / entry.count;
+    const ratio = rubricMax > 0 ? averageTotal / rubricMax : null;
+    const percentage = ratio !== null ? ratio * 100 : null;
+
+    result[appId] = {
+      applicationId: appId,
+      count: entry.count,
+      averageTotal,
+      maxTotal: rubricMax,
+      ratio,
+      percentage,
+      scores: entry.scores,
+    };
+  }
+
+  return result;
+}
