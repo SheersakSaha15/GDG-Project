@@ -4,10 +4,10 @@ import ChapterBadge from "./ChapterBadge";
 
 const NAV_LINKS = [
   { to: "/apply", label: "Apply", roles: ["applicant"] },
-  { to: "/review", label: "Review", roles: ["reviewer", "admin"] },
-  { to: "/admin", label: "Admin", roles: ["admin"], end: true },
-  { to: "/admin/rubrics", label: "Rubrics", roles: ["admin"] },
+  { to: "/review", label: "Review", roles: ["reviewer"] },
   { to: "/admin/summary", label: "Summary", roles: ["admin"] },
+  { to: "/admin/rubrics", label: "Rubrics", roles: ["admin"] },
+  { to: "/admin", label: "Console", roles: ["admin"], end: true },
 ];
 
 /**

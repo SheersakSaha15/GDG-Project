@@ -198,14 +198,14 @@ export default function AdminSummaryPage() {
 
   function handleRowClick(event, appId) {
     if (event.target.closest("a, select, button")) return;
-    navigate(`/review/${appId}`);
+    navigate(`/admin/summary/${appId}`);
   }
 
   function handleRowKeyDown(event, appId) {
     if (event.target.closest("a, select, button")) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      navigate(`/review/${appId}`);
+      navigate(`/admin/summary/${appId}`);
     }
   }
 
@@ -341,7 +341,7 @@ export default function AdminSummaryPage() {
                         >
                           <td>
                             <Link
-                              to={`/review/${row.app.id}`}
+                              to={`/admin/summary/${row.app.id}`}
                               className="row-link"
                             >
                               {row.name}

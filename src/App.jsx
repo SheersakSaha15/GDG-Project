@@ -115,6 +115,15 @@ function App() {
           }
         />
 
+        <Route
+          path="/admin/summary/:id"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <ReviewDetailPage />
+            </ProtectedRoute>
+          }
+        />
+
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
         <Route path="*" element={<HomeRedirect />} />
       </Routes>

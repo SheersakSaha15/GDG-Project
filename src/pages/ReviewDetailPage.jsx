@@ -7,6 +7,7 @@ import {
   getFieldsForApplicationType,
   inferApplicationType,
 } from "../config/applicationForm";
+import { useAuth } from "../context/authContext";
 import { getApplication } from "../services/applications";
 
 function isSafeExternalUrl(value) {
@@ -23,9 +24,14 @@ function isSafeExternalUrl(value) {
  */
 export default function ReviewDetailPage() {
   const { id } = useParams();
+  const { role } = useAuth();
   const [application, setApplication] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const backTo = role === "admin" ? "/admin/summary" : "/review";
+  const backLabel =
+    role === "admin" ? "Back to summary" : "Back to applications";
 
   useEffect(() => {
     let active = true;
@@ -68,8 +74,8 @@ export default function ReviewDetailPage() {
     return (
       <main className="container page-screen">
         <section className="card page-card">
-          <Link to="/review" className="back-link">
-            &larr; Back to applications
+          <Link to={backTo} className="back-link">
+            &larr; {backLabel}
           </Link>
           <p role="alert" className="alert-error">
             {error}
@@ -83,8 +89,8 @@ export default function ReviewDetailPage() {
     return (
       <main className="container page-screen">
         <section className="card page-card">
-          <Link to="/review" className="back-link">
-            &larr; Back to applications
+          <Link to={backTo} className="back-link">
+            &larr; {backLabel}
           </Link>
           <h1>Application not found</h1>
           <p className="auth-subtitle">
@@ -114,8 +120,8 @@ export default function ReviewDetailPage() {
     <main className="container page-screen">
       <div className="detail-stack">
         <section className="card page-card">
-        <Link to="/review" className="back-link">
-          &larr; Back to applications
+        <Link to={backTo} className="back-link">
+          &larr; {backLabel}
         </Link>
 
         <div className="submitted-header">
